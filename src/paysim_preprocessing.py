@@ -29,16 +29,16 @@ def load_paysim_data():
     # take hours or exhaust memory on a student laptop. Use a reproducible,
     # stratified subset for a practical demo; increase MAX_ROWS if your PC allows.
     MAX_ROWS = 200_000
+
     if len(df) > MAX_ROWS:
-        df = df.groupby(TARGET, group_keys=False).apply(
-            lambda group: group.sample(
-                n=max(1, round(MAX_ROWS * len(group) / len(df))),
-                random_state=42
-            )
+        df, _ = train_test_split(
+            df,
+            train_size=MAX_ROWS,
+            random_state=42,
+            stratify=df[TARGET]
         )
-        # Ensure the cap is respected if rounding adds a few rows.
-        if len(df) > MAX_ROWS:
-            df = df.sample(n=MAX_ROWS, random_state=42)
+
+        df = df.reset_index(drop=True)
 
     X = df[FEATURES]
     y = df[TARGET]
